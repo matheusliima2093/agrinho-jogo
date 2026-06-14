@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Jump Man Agrinho</title>
+<style>
+body{margin:0;font-family:Arial;text-align:center;background:#dff5d8}
+canvas{background:#7acb66;display:block;margin:10px auto;border:3px solid #2e7d32}
+</style>
+</head>
+<body>
+
+<h3>🚜 Jump Man Agrinho</h3>
+<p>← → mover | ESPAÇO pular</p>
+
+<canvas id="game" width="600" height="400"></canvas>
+<p id="info"></p>
+
+<script>
+const c=document.getElementById("game"),ctx=c.getContext("2d");
+
+let p={x:50,y:300,w:30,h:30,vy:0,on:false};
+let g=0.6,j=-12;
+let k={};
+
+let plat=[
+{x:0,y:360,w:600,h:40},
+{x:120,y:280,w:120,h:10},
+{x:300,y:220,w:120,h:10},
+{x:470,y:160,w:120,h:10}
+];
+
+let corn=[
+{x:130,y:250,c:false},
+{x:320,y:190,c:false},
+{x:500,y:130,c:false}
+];
+
+let score=0;
+
+document.onkeydown=e=>k[e.code]=true;
+document.onkeyup=e=>k[e.code]=false;
+
+function loop(){
+
+if(k.ArrowLeft)p.x-=4;
+if(k.ArrowRight)p.x+=4;
+
+if(k.Space&&p.on){p.vy=j;p.on=false;}
+
+p.vy+=g;p.y+=p.vy;p.on=false;
+
+plat.forEach(pl=>{
+if(p.x<pl.x+pl.w&&p.x+p.w>pl.x&&p.y<pl.y+pl.h&&p.y+p.h>pl.y){
+p.y=pl.y-p.h;p.vy=0;p.on=true;
+}});
+
+corn.forEach(cn=>{
+if(!cn.c &&
+p.x<cn.x+10&&p.x+30>cn.x&&p.y<cn.y+10&&p.y+30>cn.y){
+cn.c=true;score++;
+}});
+
+if(p.y>400){
+alert("Fim! Pontos: "+score);
+location.reload();
+}
+
+if(score===corn.length){
+alert("Colheita completa! 🌽🚜");
+location.reload();
+}
+
+ctx.clearRect(0,0,600,400);
+
+ctx.fillStyle="#5d4037";
+plat.forEach(pl=>ctx.fillRect(pl.x,pl.y,pl.w,pl.h));
+
+ctx.fillStyle="yellow";
+corn.forEach(cn=>!cn.c&&ctx.fillRect(cn.x,cn.y,10,10));
+
+ctx.fillStyle="blue";
+ctx.fillRect(p.x,p.y,p.w,p.h);
+
+info.innerText="🌽 Colheita: "+score;
+
+requestAnimationFrame(loop);
+}
+loop();
+</script>
+
+</body>
+</html>
